@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ScudoFamiglia — Protezione Anti-Truffa</title>
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+  <header class="bg-teal-700 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center font-extrabold text-lg">🛡️</div>
+        <div>
+          <h1 class="font-bold text-lg leading-tight">ScudoFamiglia</h1>
+          <p class="text-xs text-teal-100">Difesa attiva contro SMS e link truffa</p>
+        </div>
+      </div>
+      <span id="badgePiano" class="text-xs font-semibold px-3 py-1 rounded-full bg-teal-800 border border-teal-500">
+        Gratis (<span id="creditiRimasti">3</span>/3 oggi)
+      </span>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-6 space-y-6">
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="font-bold text-lg text-slate-800">Controlla un messaggio sospetto</h2>
+        <button id="btnEsempio" class="text-xs font-semibold text-teal-700 hover:underline">Prova esempio truffa</button>
+      </div>
+      <textarea id="inputMessaggio" rows="4" class="w-full rounded-xl border border-slate-300 p-3.5 text-sm focus:ring-2 focus:ring-teal-600 focus:border-teal-600 outline-none" placeholder="Incolla qui il testo di un SMS, messaggio WhatsApp, email o link sospetto..."></textarea>
+      
+      <div class="flex flex-col sm:flex-row gap-3">
+        <button id="btnAnalizza" class="flex-1 bg-teal-700 hover:bg-teal-800 text-white font-bold py-3 px-5 rounded-xl shadow transition flex items-center justify-center gap-2">
+          <span>🔍 Analizza Sicurezza</span>
+        </button>
+        <button id="btnRewarded" class="hidden sm:w-auto bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 px-4 rounded-xl shadow transition text-sm">
+          🎬 Guarda video (+1 controllo)
+        </button>
+      </div>
+    </section>
+
+    <section id="boxRisultato" class="hidden rounded-2xl border p-5 space-y-3 shadow-sm"></section>
+
+    <section id="boxUpgrade" class="bg-gradient-to-r from-slate-900 to-teal-900 text-white rounded-2xl p-5 shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div>
+        <span class="text-xs uppercase tracking-wider font-bold text-teal-300">Piano Famiglia Protetta</span>
+        <h3 class="font-bold text-lg mt-0.5">Controlli illimitati e zero pubblicità per 5 familiari</h3>
+        <p class="text-xs text-slate-300 mt-1">Proteggi genitori e figli da truffe WhatsApp, finti pacchi e phishing bancario.</p>
+      </div>
+      <button id="btnAbbonati" class="bg-teal-400 hover:bg-teal-300 text-slate-950 font-extrabold text-sm px-5 py-3 rounded-xl whitespace-nowrap transition">
+        Attiva a 4,99€/mese
+      </button>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-200 bg-white py-5 text-center text-xs text-slate-500 space-x-4">
+    <button id="btnPrivacy" class="hover:text-teal-700 underline">Privacy Policy</button>
+    <button id="btnTermini" class="hover:text-teal-700 underline">Termini di Servizio</button>
+    <span>© 2026 ScudoFamiglia</span>
+  </footer>
+
+  <script>
+    let crediti = Number(localStorage.getItem('sf_crediti') ?? 3);
+    let isPro = localStorage.getItem('sf_pro') === 'true';
+    const badgePiano = document.getElementById('badgePiano');
+    const btnRewarded = document.getElementById('btnRewarded');
+    const boxUpgrade = document.getElementById('boxUpgrade');
+    const boxRisultato = document.getElementById('boxRisultato');
+
+    function aggiornaUI() {
+      if (isPro) {
+        badgePiano.innerHTML = '⭐ Piano Famiglia PRO';
+        badgePiano.className = 'text-xs font-bold px-3 py-1 rounded-full bg-amber-400 text-slate-950';
+        btnRewarded.classList.add('hidden');
+        boxUpgrade.classList.add('hidden');
+      } else {
+        badgePiano.innerHTML = `Gratis (<span id="creditiRimasti">${crediti}</span>/3 oggi)`;
+        if (crediti <= 0) btnRewarded.classList.remove('hidden');
+        else btnRewarded.classList.add('hidden');
+      }
+    }
+    aggiornaUI();
+
+    document.getElementById('btnEsempio').addEventListener('click', () => {
+      document.getElementById('inputMessaggio').value =
+        "Ciao mamma ho rotto il telefono questo è il mio nuovo numero temporaneo. Mi serve un bonifico urgente di 980€ entro oggi, scrivimi su WhatsApp.";
+    });
+
+    btnRewarded.addEventListener('click', () => {
+      alert("Spot video completato! Hai sbloccato +1 controllo gratuito.");
+      crediti += 1;
+      localStorage.setItem('sf_crediti', crediti);
+      aggiornaUI();
+    });
+
+    document.getElementById('btnAbbonati').addEventListener('click', () => {
+      if (confirm("Vuoi attivare il Piano Famiglia Protetta (4,99€/mese) per sbloccare controlli illimitati?")) {
+        isPro = true;
+        localStorage.setItem('sf_pro', 'true');
+        aggiornaUI();
+      }
+    });
+
+    document.getElementById('btnPrivacy').addEventListener('click', () => {
+      alert("Informativa Privacy (GDPR): I messaggi analizzati vengono elaborati in tempo reale solo per verificare eventuali truffe e non vengono salvati né venduti a terzi.");
+    });
+
+    document.getElementById('btnTermini').addEventListener('click', () => {
+      alert("Termini di Servizio: ScudoFamiglia fornisce un supporto informativo preventivo e non sostituisce le verifiche ufficiali presso banche o Polizia Postale.");
+    });
+
+    document.getElementById('btnAnalizza').addEventListener('click', async () => {
+      const testo = document.getElementById('inputMessaggio').value.trim();
+      if (!testo) return alert("Inserisci prima un messaggio o un link da controllare.");
+
+      if (!isPro) {
+        if (crediti <= 0) {
+          return alert("Hai esaurito i controlli gratuiti di oggi. Guarda un breve video per sbloccarne un altro o attiva il Piano Famiglia.");
+        }
+        crediti -= 1;
+        localStorage.setItem('sf_crediti', crediti);
+        aggiornaUI();
+      }
+
+      const btn = document.getElementById('btnAnalizza');
+      btn.disabled = true;
+      btn.innerHTML = '<span>⏳ Analisi in corso...</span>';
+
+      try {
+        const res = await fetch('/api/analyze', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: testo })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          mostraEsito(data.risk, data.title, data.reasons, data.advice);
+          btn.disabled = false;
+          btn.innerHTML = '<span>🔍 Analizza Sicurezza</span>';
+          return;
+        }
+      } catch (e) {}
+
+      const sospetto = /mamma|papà|bonifico|urgente|bloccato|pacco|bit\.ly|tinyurl|pin|password|iban/i.test(testo);
+      if (sospetto) {
+        mostraEsito(
+          'ALTO',
+          '🚨 Rischio Alto: Probabile Truffa',
+          ['Richiesta di denaro urgente o cambio numero sospetto', 'Tono emotivo progettato per creare panico', 'Possibile tentativo di furto dati o denaro'],
+          'NON rispondere, NON cliccare link e NON inviare denaro. Chiama direttamente il tuo familiare o la tua banca sul numero ufficiale.'
+        );
+      } else {
+        mostraEsito(
+          'BASSO',
+          '✅ Nessun segnale evidente di truffa',
+          ['Nessun link accorciato o richiesta urgente rilevata'],
+          'Resta comunque prudente: non condividere mai codici OTP o password via messaggio.'
+        );
+      }
+      btn.disabled = false;
+      btn.innerHTML = '<span>🔍 Analizza Sicurezza</span>';
+    });
+
+    function mostraEsito(risk, title, reasons, advice) {
+      boxRisultato.classList.remove('hidden', 'bg-red-50', 'border-red-300', 'bg-emerald-50', 'border-emerald-300');
+      if (risk === 'ALTO') boxRisultato.classList.add('bg-red-50', 'border-red-300');
+      else boxRisultato.classList.add('bg-emerald-50', 'border-emerald-300');
+
+      boxRisultato.innerHTML = `
+        <h3 class="font-extrabold text-base">${title}</h3>
+        <ul class="list-disc pl-5 text-sm space-y-1 text-slate-700">
+          ${reasons.map(r => `<li>${r}</li>`).join('')}
+        </ul>
+        <p class="text-sm font-semibold pt-2 border-t border-slate-200/70">Cosa fare ora: ${advice}</p>
+      `;
+    }
+  </script>
+</body>
+</html>
