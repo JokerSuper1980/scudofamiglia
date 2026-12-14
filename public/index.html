@@ -12,6 +12,9 @@
   <style>
     body { font-family: 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
   </style>
+      </style>
+    <link rel="manifest" href="/manifest.json" />
+  </head>
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
   <header class="bg-teal-700 text-white shadow-md sticky top-0 z-30">
@@ -183,5 +186,11 @@
       `;
     }
   </script>
+    <script>
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/sw.js');
+      }
+    </script>
+  </body>
 </body>
 </html>
