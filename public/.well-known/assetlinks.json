@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.vercel.scudofamiglia.twa",
+        "sha256_cert_fingerprints": ["E9:34:06:CD:74:11:1B:4C:D3:DA:C6:10:5B:80:0A:43:40:F7:30:C6:B5:21:5D:5C:83:21:CC:3A:27:3C:20:C2"]
+      }
+    }]
